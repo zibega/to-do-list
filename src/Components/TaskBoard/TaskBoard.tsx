@@ -1,4 +1,5 @@
 import './TaskBoard.css';
+import { useEffect, useRef } from 'react';
 import { Button, TaskCard, TaskCardProps } from '..';
 
 export type ColumnId = 'todo' | 'in_progress' | 'in_review' | 'done';
@@ -21,6 +22,7 @@ export interface TaskBoardProps {
   emptyText?: string;
   onAddColumnTask: (column: ColumnId) => void;
   onTaskClick?: (task: BoardTask) => void;
+  resetScrollKey?: string;
 }
 
 export const TaskBoard = ({
@@ -29,7 +31,18 @@ export const TaskBoard = ({
   emptyText = 'Пока нет задач',
   onAddColumnTask,
   onTaskClick,
+  resetScrollKey,
 }: TaskBoardProps) => {
+  const columnListRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  useEffect(() => {
+    Object.values(columnListRefs.current).forEach((listEl) => {
+      if (listEl) {
+        listEl.scrollTop = 0;
+      }
+    });
+  }, [resetScrollKey]);
+
   return (
     <div className="task-board">
       {columns.map((col) => {

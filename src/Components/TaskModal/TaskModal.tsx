@@ -1,10 +1,10 @@
-import React from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import './TaskModal.css';
 import { Button, Input, Modal, Select } from '..';
 import { FlagStatus } from '../../types/IconTypes';
 import { BoardTask, ColumnId } from '../TaskBoard';
 import { INPUT_FIELDS, SELECT_FIELDS } from './taskModalFields';
+import { Datepicker } from '../DatePicker';
 
 interface TaskFormValues {
   title: string;
@@ -66,7 +66,7 @@ export const TaskModal = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditMode ? 'Редактировать задачу' : 'Новая задача'}
+      title={isEditMode ? 'Edit task' : 'New task'}
     >
       <form className="task-modal-form" onSubmit={handleSubmit(handleFormSubmit)}>
         {INPUT_FIELDS.map((fieldConfig) => (
@@ -100,6 +100,24 @@ export const TaskModal = ({
             )}
           />
         ))}
+        <Controller
+          name="date"
+          control={control}
+          rules={{
+            required: 'Select date',
+            validate: (val) => val.trim().length > 0 || 'Select date',
+          }}
+          render={({ field, fieldState }) => (
+            <Datepicker
+              label="Date"
+              placeholder="Select date"
+              fullWidth
+              value={field.value}
+              error={fieldState.error?.message}
+              onChange={field.onChange}
+            />
+          )}
+        />
 
         {SELECT_FIELDS.map((fieldConfig) => (
           <Controller
@@ -123,14 +141,14 @@ export const TaskModal = ({
         <div className="task-modal-actions">
           {isEditMode && onDelete && (
             <Button variant="danger" className="task-modal-delete-btn" onClick={onDelete}>
-              Удалить
+              Delete
             </Button>
           )}
           <Button variant="secondary" onClick={onClose}>
-            Отмена
+            Cancel
           </Button>
           <Button type="submit" variant="primary">
-            {isEditMode ? 'Сохранить' : 'Создать'}
+            {isEditMode ? 'Save' : 'Create'}
           </Button>
         </div>
       </form>

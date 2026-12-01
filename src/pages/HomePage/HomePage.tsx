@@ -45,6 +45,7 @@ export const HomePage = () => {
         emptyText={hasActiveFilters ? 'Ничего не найдено' : 'Пока нет задач'}
         onAddColumnTask={openCreateModal}
         onTaskClick={openEditModal}
+        resetScrollKey={`${search}|${statusFilter}`}
       />
 
       {isModalOpen && (
