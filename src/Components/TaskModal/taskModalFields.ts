@@ -17,26 +17,26 @@ export interface InputFieldConfig {
 export const INPUT_FIELDS: InputFieldConfig[] = [
   {
     name: 'title',
-    label: 'Заголовок',
-    placeholder: 'Например: User Research',
+    label: 'Title',
+    placeholder: 'Title name',
     required: true,
-    errorText: 'Введите заголовок задачи',
+    errorText: 'Enter task title',
   },
   {
     name: 'description',
-    label: 'Описание',
-    placeholder: 'Опишите задачу',
+    label: 'Description',
+    placeholder: 'Descrbe task',
     required: true,
-    errorText: 'Введите описание задачи',
+    errorText: 'Enter task description',
   },
   {
     name: 'tag',
-    label: 'Тег',
-    placeholder: 'Например: Sprint 9',
+    label: 'Tag',
+    placeholder: 'Example: Sprint 9',
   },
   {
     name: 'attachmentsCount',
-    label: 'Количество вложений',
+    label: 'Attachments count',
     placeholder: '0',
     type: 'number',
     min: 0,
@@ -50,12 +50,12 @@ export const SELECT_FIELDS: {
 }[] = [
   {
     name: 'column',
-    label: 'Колонка',
+    label: 'Column',
     options: COLUMNS.map((col) => ({ value: col.id, label: col.title })),
   },
   {
     name: 'status',
-    label: 'Статус',
+    label: 'Status',
     options: [
       { value: 'done', label: 'done' },
       { value: 'in progress', label: 'in progress' },

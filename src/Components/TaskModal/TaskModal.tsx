@@ -66,7 +66,7 @@ export const TaskModal = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEditMode ? 'Редактировать задачу' : 'Новая задача'}
+      title={isEditMode ? 'Edit task' : 'New task'}
     >
       <form className="task-modal-form" onSubmit={handleSubmit(handleFormSubmit)}>
         {INPUT_FIELDS.map((fieldConfig) => (
@@ -104,13 +104,13 @@ export const TaskModal = ({
           name="date"
           control={control}
           rules={{
-            required: 'Укажите дату',
-            validate: (val) => val.trim().length > 0 || 'Укажите дату',
+            required: 'Select date',
+            validate: (val) => val.trim().length > 0 || 'Select date',
           }}
           render={({ field, fieldState }) => (
             <Datepicker
-              label="Дата"
-              placeholder="Выберите дату"
+              label="Date"
+              placeholder="Select date"
               fullWidth
               value={field.value}
               error={fieldState.error?.message}
@@ -141,14 +141,14 @@ export const TaskModal = ({
         <div className="task-modal-actions">
           {isEditMode && onDelete && (
             <Button variant="danger" className="task-modal-delete-btn" onClick={onDelete}>
-              Удалить
+              Delete
             </Button>
           )}
           <Button variant="secondary" onClick={onClose}>
-            Отмена
+            Cancel
           </Button>
           <Button type="submit" variant="primary">
-            {isEditMode ? 'Сохранить' : 'Создать'}
+            {isEditMode ? 'Save' : 'Create'}
           </Button>
         </div>
       </form>
