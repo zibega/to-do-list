@@ -1,6 +1,7 @@
 import './TaskCard.css';
 import { ClipIcon, ClockIcon, FlagIcon } from '../Icons';
 import { FlagStatus } from '../../types/IconTypes';
+import moment from 'moment';
 
 export interface TaskCardProps {
   title: string;
@@ -23,6 +24,8 @@ export function TaskCard({
   avatars = [],
   onClick,
 }: TaskCardProps) {
+  const parsedDate = moment(date, ['YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD', 'MMM D'], true);
+  const displayDate = parsedDate.isValid() ? parsedDate.locale('en').format('MMM D') : date;
   return (
     <div className={`task-card ${onClick ? 'task-card--clickable' : ''}`} onClick={onClick}>
       <div className="task-top">
@@ -50,7 +53,7 @@ export function TaskCard({
             <span className="task-icon-box">
               <ClockIcon />
             </span>
-            <span className="task-meta-text">{date}</span>
+            <span className="task-meta-text">{displayDate}</span>
           </div>
         </div>
 

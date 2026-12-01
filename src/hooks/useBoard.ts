@@ -30,6 +30,8 @@ export const useBoard = () => {
   };
 
   const handleSubmitTask = (taskData: Omit<BoardTask, 'id'>) => {
+    console.log('Task data:', taskData);
+
     if (editingTask) {
       updateTask(editingTask.id, taskData);
     } else {

@@ -5,6 +5,7 @@
   width: 420px;
   max-width: calc(100vw - 32px);
   background-color: #ffffff;
+  overflow: visible;
 }
 
 .modal-dialog::backdrop {
