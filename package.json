@@ -11,6 +11,7 @@
     "@types/node": "^16.18.126",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "axios": "^1.21.1",
     "moment": "^2.31.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
