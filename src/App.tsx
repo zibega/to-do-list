@@ -5,23 +5,8 @@ import { SUBBAR_DATA } from './data/subbar';
 import { MainLayout } from './layouts';
 import { HomePage, LoginPage, NotFoundPage } from './pages';
 import { TasksProvider } from './context';
-import { useEffect } from 'react';
-import { instance } from './api/instance';
 
 function App() {
-  useEffect(() => {
-    const testConnection = async () => {
-      try {
-        const response = await instance.get('/tasks');
-        console.log('Успех! Ответ сервера:', response.data);
-      } catch (error) {
-        console.error('Запрос ушел, но вернулась ошибка:', error);
-      }
-    };
-
-    testConnection();
-  }, []);
-
   return (
     <TasksProvider>
       <BrowserRouter>
