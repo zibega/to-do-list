@@ -1,6 +1,8 @@
 import './TaskBoard.css';
-import { useEffect, useRef } from 'react';
+import './TaskBoard.media.css';
+import { useEffect, useRef, useState } from 'react';
 import { Button, TaskCard, TaskCardProps } from '..';
+import { TaskBoardTabs } from './TaskBoardTabs';
 
 export type ColumnId = 'todo' | 'in_progress' | 'in_review' | 'done';
 
@@ -28,11 +30,12 @@ export interface TaskBoardProps {
 export const TaskBoard = ({
   columns,
   tasks,
-  emptyText = 'Пока нет задач',
+  emptyText = 'No tasks yet',
   onAddColumnTask,
   onTaskClick,
   resetScrollKey,
 }: TaskBoardProps) => {
+  const [activeColumn, setActiveColumn] = useState<ColumnId>(columns[0]?.id ?? 'todo');
   const columnListRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useEffect(() => {
@@ -43,59 +46,86 @@ export const TaskBoard = ({
     });
   }, [resetScrollKey]);
 
+  const columnsWithTasks = columns.map((col) => ({
+    ...col,
+    items: tasks.filter((t) => t.column === col.id),
+  }));
+
+  const tabs = columnsWithTasks.map((col) => ({
+    id: col.id,
+    title: col.title,
+    count: col.items.length,
+  }));
+
   return (
-    <div className="task-board">
-      {columns.map((col) => {
-        const columnTasks = tasks.filter((t) => t.column === col.id);
+    <div className="task-board-wrapper">
+      <TaskBoardTabs tabs={tabs} activeColumn={activeColumn} onSelectColumn={setActiveColumn} />
 
-        return (
-          <section key={col.id} className="board-column">
-            <div className="board-column-header">
-              <div className="board-column-title-wrap">
-                <h2 className="board-column-title">{col.title}</h2>
-                <span className="board-column-count">{columnTasks.length}</span>
+      <div className="task-board">
+        {columnsWithTasks.map((col) => {
+          const isHiddenOnMobile = col.id !== activeColumn;
+
+          return (
+            <section
+              key={col.id}
+              className={`board-column ${isHiddenOnMobile ? 'board-column--mobile-hidden' : ''}`}
+            >
+              <div className="board-column-header">
+                <div className="board-column-title-wrap">
+                  <h2 className="board-column-title">{col.title}</h2>
+                  <span className="board-column-count">{col.items.length}</span>
+                </div>
+
+                <div className="board-column-controls">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="board-column-circle-btn"
+                    onClick={() => onAddColumnTask(col.id)}
+                    title={`Add to ${col.title}`}
+                  >
+                    +
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled
+                    className="board-column-circle-btn"
+                    title="Column options"
+                  >
+                    &middot;&middot;&middot;
+                  </Button>
+                </div>
               </div>
 
-              <div className="board-column-controls">
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="board-column-circle-btn"
-                  onClick={() => onAddColumnTask(col.id)}
-                  title={`Добавить в ${col.title}`}
-                >
-                  +
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="board-column-circle-btn"
-                  title="Опции колонки"
-                >
-                  &middot;&middot;&middot;
-                </Button>
-              </div>
-            </div>
-
-            <div className="board-column-tasks">
-              {columnTasks.length > 0 ? (
-                columnTasks.map((task) => {
-                  const { id, column: _, ...cardProps } = task;
-                  return (
+              <div
+                className="board-column-tasks"
+                ref={(el) => {
+                  columnListRefs.current[col.id] = el;
+                }}
+              >
+                {col.items.length > 0 ? (
+                  col.items.map((task) => (
                     <TaskCard
-                      key={id}
-                      {...cardProps}
+                      key={task.id}
+                      title={task.title}
+                      description={task.description}
+                      date={task.date}
+                      tag={task.tag}
+                      attachmentsCount={task.attachmentsCount}
+                      status={task.status}
+                      avatars={task.avatars}
                       onClick={onTaskClick ? () => onTaskClick(task) : undefined}
                     />
-                  );
-                })
-              ) : (
-                <p className="board-column-empty">{emptyText}</p>
-              )}
-            </div>
-          </section>
-        );
-      })}
+                  ))
+                ) : (
+                  <p className="board-column-empty">{emptyText}</p>
+                )}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 };

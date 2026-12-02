@@ -1,0 +1,44 @@
+@media (min-width: 768px) {
+  .task-board-tabs {
+    display: none;
+  }
+
+  .board-column--mobile-hidden {
+    display: flex;
+  }
+
+  .task-board {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .task-board {
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: stretch;
+  }
+
+  .board-column {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .board-column-tasks {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .board-column-tasks::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .board-column-tasks::-webkit-scrollbar-thumb {
+    background-color: #c4c4c4;
+    border-radius: 3px;
+  }
+}
