@@ -1,12 +1,15 @@
 import './HomePage.css';
 import { ConfirmModal, TaskModal } from '../../components';
-import { COLUMNS, TaskBoard } from '../../components/TaskBoard';
+import { TaskBoard } from '../../components/TaskBoard';
 import { TaskFilters } from '../../components/TaskFilters';
 import { DEFAULT_TASK_AVATARS, STATUS_FILTER_OPTIONS } from '../../data/board';
 import { useBoard } from '../../hooks';
 
 export const HomePage = () => {
   const {
+    columns,
+    isLoading,
+    error,
     search,
     setSearch,
     statusFilter,
@@ -39,18 +42,25 @@ export const HomePage = () => {
         onNewItemClick={() => openCreateModal()}
       />
 
-      <TaskBoard
-        columns={COLUMNS}
-        tasks={filteredTasks}
-        emptyText={hasActiveFilters ? 'Ничего не найдено' : 'Пока нет задач'}
-        onAddColumnTask={openCreateModal}
-        onTaskClick={openEditModal}
-        resetScrollKey={`${search}|${statusFilter}`}
-      />
+      {error && <p className="home-status home-status--error">{error}</p>}
+
+      {isLoading ? (
+        <p className="home-status">Загрузка доски...</p>
+      ) : (
+        <TaskBoard
+          columns={columns}
+          tasks={filteredTasks}
+          emptyText={hasActiveFilters ? 'Ничего не найдено' : 'Пока нет задач'}
+          onAddColumnTask={openCreateModal}
+          onTaskClick={openEditModal}
+          resetScrollKey={`${search}|${statusFilter}`}
+        />
+      )}
 
       {isModalOpen && (
         <TaskModal
           isOpen
+          columns={columns}
           defaultColumn={defaultColumn}
           initialTask={editingTask}
           defaultAvatars={DEFAULT_TASK_AVATARS}

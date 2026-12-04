@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import { BoardTask, ColumnId, COLUMNS } from '../components/TaskBoard';
+import { BoardTask, ColumnId } from '../components/TaskBoard';
 import { StatusFilterValue } from '../components/TaskFilters';
 import { useTasks } from '../context';
 
 export const useBoard = () => {
-  const { tasks, addTask, updateTask, deleteTask } = useTasks();
+  const { columns, tasks, isLoading, error, addTask, updateTask, deleteTask } = useTasks();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterValue>('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [defaultColumn, setDefaultColumn] = useState<ColumnId>(COLUMNS[0].id);
+  const [defaultColumn, setDefaultColumn] = useState<ColumnId>('');
   const [editingTask, setEditingTask] = useState<BoardTask | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<BoardTask | null>(null);
 
-  const openCreateModal = (column: ColumnId = COLUMNS[0].id) => {
+  const openCreateModal = (column?: ColumnId) => {
     setEditingTask(null);
-    setDefaultColumn(column);
+    setDefaultColumn(column ?? columns[0]?.id ?? '');
     setIsModalOpen(true);
   };
 
@@ -29,13 +29,11 @@ export const useBoard = () => {
     setEditingTask(null);
   };
 
-  const handleSubmitTask = (taskData: Omit<BoardTask, 'id'>) => {
-    console.log('Task data:', taskData);
-
+  const handleSubmitTask = async (taskData: Omit<BoardTask, 'id'>) => {
     if (editingTask) {
-      updateTask(editingTask.id, taskData);
+      await updateTask(editingTask.id, taskData);
     } else {
-      addTask(taskData);
+      await addTask(taskData);
       setSearch('');
     }
     closeModal();
@@ -51,9 +49,9 @@ export const useBoard = () => {
     setTaskToDelete(null);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!taskToDelete) return;
-    deleteTask(taskToDelete.id);
+    await deleteTask(taskToDelete.id);
     setTaskToDelete(null);
     closeModal();
   };
@@ -79,6 +77,9 @@ export const useBoard = () => {
   });
 
   return {
+    columns,
+    isLoading,
+    error,
     search,
     setSearch,
     statusFilter,

@@ -1,0 +1,59 @@
+import { instance } from './instance';
+
+export interface TodoistProject {
+  id: string;
+  name: string;
+}
+
+export interface TodoistSection {
+  id: string;
+  name: string;
+  section_order: number;
+}
+
+export interface TodoistTask {
+  id: string;
+  section_id: string | null;
+  content: string;
+  description: string;
+  labels: string[];
+  priority: number;
+  due: { date: string } | null;
+  added_at: string;
+}
+
+export interface TaskPayload {
+  content: string;
+  description?: string;
+  project_id?: string;
+  section_id?: string;
+  labels?: string[];
+  priority?: number;
+  due_date?: string;
+}
+
+export const todoistApi = {
+  getProjects: () =>
+    instance.get<{ results: TodoistProject[] }>('/projects').then((res) => res.data.results),
+
+  getSections: (projectId: string) =>
+    instance
+      .get<{ results: TodoistSection[] }>('/sections', { params: { project_id: projectId } })
+      .then((res) => res.data.results),
+
+  getTasks: (projectId: string) =>
+    instance
+      .get<{ results: TodoistTask[] }>('/tasks', { params: { project_id: projectId } })
+      .then((res) => res.data.results),
+
+  createTask: (payload: TaskPayload) =>
+    instance.post<TodoistTask>('/tasks', payload).then((res) => res.data),
+
+  updateTask: (id: string, payload: Partial<TaskPayload>) =>
+    instance.post<TodoistTask>(`/tasks/${id}`, payload).then((res) => res.data),
+
+  moveTask: (id: string, sectionId: string) =>
+    instance.post(`/tasks/${id}/move`, { section_id: sectionId }),
+
+  deleteTask: (id: string) => instance.delete(`/tasks/${id}`),
+};
