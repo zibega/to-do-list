@@ -4,22 +4,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Button, TaskCard, TaskCardProps } from '..';
 import { TaskBoardTabs } from './TaskBoardTabs';
 
-export type ColumnId = 'todo' | 'in_progress' | 'in_review' | 'done';
+export type ColumnId = string;
+
+export interface BoardColumn {
+  id: ColumnId;
+  title: string;
+}
 
 export interface BoardTask extends TaskCardProps {
   id: string;
   column: ColumnId;
 }
 
-export const COLUMNS: { id: ColumnId; title: string }[] = [
-  { id: 'todo', title: 'To do' },
-  { id: 'in_progress', title: 'In Progress' },
-  { id: 'in_review', title: 'In Review' },
-  { id: 'done', title: 'Done' },
-];
-
 export interface TaskBoardProps {
-  columns: { id: ColumnId; title: string }[];
+  columns: BoardColumn[];
   tasks: BoardTask[];
   emptyText?: string;
   onAddColumnTask: (column: ColumnId) => void;
@@ -35,8 +33,12 @@ export const TaskBoard = ({
   onTaskClick,
   resetScrollKey,
 }: TaskBoardProps) => {
-  const [activeColumn, setActiveColumn] = useState<ColumnId>(columns[0]?.id ?? 'todo');
+  const [selectedColumn, setSelectedColumn] = useState<ColumnId>('');
   const columnListRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const activeColumn = columns.some((col) => col.id === selectedColumn)
+    ? selectedColumn
+    : (columns[0]?.id ?? '');
 
   useEffect(() => {
     Object.values(columnListRefs.current).forEach((listEl) => {
@@ -59,7 +61,7 @@ export const TaskBoard = ({
 
   return (
     <div className="task-board-wrapper">
-      <TaskBoardTabs tabs={tabs} activeColumn={activeColumn} onSelectColumn={setActiveColumn} />
+      <TaskBoardTabs tabs={tabs} activeColumn={activeColumn} onSelectColumn={setSelectedColumn} />
 
       <div className="task-board">
         {columnsWithTasks.map((col) => {
@@ -112,7 +114,6 @@ export const TaskBoard = ({
                       description={task.description}
                       date={task.date}
                       tag={task.tag}
-                      attachmentsCount={task.attachmentsCount}
                       status={task.status}
                       avatars={task.avatars}
                       onClick={onTaskClick ? () => onTaskClick(task) : undefined}
