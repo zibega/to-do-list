@@ -44,7 +44,7 @@ export const TaskFilters = ({
       <div className="task-filters-actions">
         <div className="task-filters-status">
           <Select
-            aria-label="Фильтр по статусу"
+            aria-label="Status filter"
             fullWidth
             options={statusOptions}
             value={statusFilter}
@@ -54,7 +54,7 @@ export const TaskFilters = ({
 
         {hasActiveFilters && (
           <Button variant="secondary" onClick={onResetFilters}>
-            Сбросить
+            Reset
           </Button>
         )}
 

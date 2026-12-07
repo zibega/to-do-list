@@ -45,12 +45,12 @@ export const HomePage = () => {
       {error && <p className="home-status home-status--error">{error}</p>}
 
       {isLoading ? (
-        <p className="home-status">Загрузка доски...</p>
+        <p className="home-status">Loading board</p>
       ) : (
         <TaskBoard
           columns={columns}
           tasks={filteredTasks}
-          emptyText={hasActiveFilters ? 'Ничего не найдено' : 'Пока нет задач'}
+          emptyText={hasActiveFilters ? 'Nothing found' : 'No tasks yet'}
           onAddColumnTask={openCreateModal}
           onTaskClick={openEditModal}
           resetScrollKey={`${search}|${statusFilter}`}
@@ -73,8 +73,8 @@ export const HomePage = () => {
       {taskToDelete && (
         <ConfirmModal
           isOpen
-          title="Удалить задачу?"
-          message={`Вы уверены, что хотите удалить задачу "${taskToDelete.title}"?`}
+          title="Delete task?"
+          message={`Are you sure you want to delete"${taskToDelete.title}"?`}
           onCancel={cancelDelete}
           onConfirm={confirmDelete}
         />

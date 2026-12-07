@@ -7,7 +7,7 @@ export interface StatusFilterOption {
 }
 
 export const STATUS_FILTER_OPTIONS: StatusFilterOption[] = [
-  { value: 'all', label: 'Все статусы' },
+  { value: 'all', label: 'All statuses' },
   { value: 'done', label: 'done' },
   { value: 'in progress', label: 'in progress' },
   { value: 'reject', label: 'reject' },
