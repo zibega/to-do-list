@@ -1,0 +1,11 @@
+.name-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.name-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

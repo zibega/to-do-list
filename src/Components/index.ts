@@ -10,3 +10,4 @@ export * from './Header';
 export * from './Subbar';
 export * from './ConfirmModal';
 export * from './TaskModal';
+export * from './NameModal';

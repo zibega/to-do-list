@@ -42,3 +42,8 @@
     border-radius: 3px;
   }
 }
+
+.board-add-column-btn {
+  width: auto;
+  min-width: 180px;
+}

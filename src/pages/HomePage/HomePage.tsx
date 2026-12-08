@@ -4,6 +4,7 @@ import { TaskBoard } from '../../components/TaskBoard';
 import { TaskFilters } from '../../components/TaskFilters';
 import { DEFAULT_TASK_AVATARS, STATUS_FILTER_OPTIONS } from '../../data/board';
 import { useBoard } from '../../hooks';
+import { NameModal } from '../../components';
 
 export const HomePage = () => {
   const {
@@ -28,6 +29,10 @@ export const HomePage = () => {
     requestDeleteEditingTask,
     cancelDelete,
     confirmDelete,
+    openColumnModal,
+    isColumnModalOpen,
+    closeColumnModal,
+    handleCreateColumn,
   } = useBoard();
 
   return (
@@ -53,10 +58,21 @@ export const HomePage = () => {
           emptyText={hasActiveFilters ? 'Nothing found' : 'No tasks yet'}
           onAddColumnTask={openCreateModal}
           onTaskClick={openEditModal}
+          onAddColumn={openColumnModal}
           resetScrollKey={`${search}|${statusFilter}`}
         />
       )}
-
+      {isColumnModalOpen && (
+        <NameModal
+          isOpen
+          title="New column"
+          label="Column name"
+          placeholder="Example: Blocked"
+          errorText="Input column name"
+          onClose={closeColumnModal}
+          onSubmit={handleCreateColumn}
+        />
+      )}
       {isModalOpen && (
         <TaskModal
           isOpen

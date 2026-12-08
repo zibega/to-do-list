@@ -4,7 +4,7 @@ import { StatusFilterValue } from '../components/TaskFilters';
 import { useTasks } from '../context';
 
 export const useBoard = () => {
-  const { columns, tasks, isLoading, error, addTask, updateTask, deleteTask } = useTasks();
+  const { columns, tasks, isLoading, error, addColumn, addTask, updateTask, deleteTask } = useTasks();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterValue>('all');
@@ -76,6 +76,21 @@ export const useBoard = () => {
     return matchesSearch && matchesStatus;
   });
 
+  const [isColumnModalOpen, setIsColumnModalOpen] = useState(false);
+
+const openColumnModal = () => {
+  setIsColumnModalOpen(true);
+};
+
+const closeColumnModal = () => {
+  setIsColumnModalOpen(false);
+};
+
+const handleCreateColumn = async (name: string) => {
+  await addColumn(name);
+  closeColumnModal();
+};
+
   return {
     columns,
     isLoading,
@@ -98,5 +113,9 @@ export const useBoard = () => {
     requestDeleteEditingTask,
     cancelDelete,
     confirmDelete,
+    isColumnModalOpen,
+    openColumnModal,
+    closeColumnModal,
+    handleCreateColumn,
   };
 };

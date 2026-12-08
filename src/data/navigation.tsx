@@ -5,4 +5,5 @@ export const HEADER_NAV_ITEMS: HeaderNavItem[] = [
   { to: '/', label: 'Board', icon: <BoardIcon /> },
   { to: '/feed', label: 'Feed', icon: <FeedIcon /> },
   { to: '/reports', label: 'Reports', icon: <ReportsIcon /> },
+  { to: '/projects', label: 'Projects', icon: <BacklogIcon /> },
 ];

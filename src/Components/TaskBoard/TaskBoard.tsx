@@ -23,6 +23,7 @@ export interface TaskBoardProps {
   onAddColumnTask: (column: ColumnId) => void;
   onTaskClick?: (task: BoardTask) => void;
   resetScrollKey?: string;
+  onAddColumn?: () => void;
 }
 
 export const TaskBoard = ({
@@ -32,6 +33,7 @@ export const TaskBoard = ({
   onAddColumnTask,
   onTaskClick,
   resetScrollKey,
+  onAddColumn,
 }: TaskBoardProps) => {
   const [selectedColumn, setSelectedColumn] = useState<ColumnId>('');
   const columnListRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -126,6 +128,13 @@ export const TaskBoard = ({
             </section>
           );
         })}
+        {
+            onAddColumn && (
+              <Button variant="secondary" className="board-add-column-btn" onClick={onAddColumn}>
+                + Add column
+              </Button>
+            )
+          }
       </div>
     </div>
   );
