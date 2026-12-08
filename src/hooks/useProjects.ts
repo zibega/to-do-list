@@ -21,7 +21,7 @@ export const useProjects = () => {
   };
 
   const handleSelectProject = (projectId: string) => {
-    navigate(`/?projectId=${projectId}`);
+    navigate(`/projects/${projectId}`);
   };
 
   return {

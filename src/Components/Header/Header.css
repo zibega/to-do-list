@@ -34,9 +34,11 @@
 
 .header-link:hover {
   color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
 }
 
 .header-link--active {
   color: #ffffff;
   font-weight: 500;
+  background-color: rgba(255, 255, 255, 0.2);
 }

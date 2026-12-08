@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
-import { useSearchParams } from 'react-router';
+import { useMatch } from 'react-router';
 import { TaskPayload, todoistApi, TodoistProject, TodoistTask } from '../api/todoistApi';
 import { BoardColumn, BoardTask } from '../components/TaskBoard';
 import { DEFAULT_TASK_AVATARS } from '../data/board';
@@ -67,8 +67,8 @@ const mapTask = (task: TodoistTask, fallbackColumnId: string): BoardTask => {
 };
 
 export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
-  const [searchParams] = useSearchParams();
-  const projectIdFromUrl = searchParams.get('projectId');
+  const projectMatch = useMatch('/projects/:projectId');
+  const projectIdFromUrl = projectMatch?.params.projectId;
 
   const [projects, setProjects] = useState<TodoistProject[]>([]);
   const [columns, setColumns] = useState<BoardColumn[]>([]);
