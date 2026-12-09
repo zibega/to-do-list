@@ -55,6 +55,13 @@
   color: #1d2d35;
 }
 
+.project-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 @media (min-width: 576px) {
   .projects-header {
     flex-direction: row;

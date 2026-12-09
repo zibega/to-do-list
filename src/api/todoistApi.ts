@@ -64,4 +64,14 @@ export const todoistApi = {
     instance.post(`/tasks/${id}/move`, { section_id: sectionId }),
 
   deleteTask: (id: string) => instance.delete(`/tasks/${id}`),
+
+  updateProject: (id: string, name: string) =>
+    instance.post<TodoistProject>(`/projects/${id}`, { name }).then((res) => res.data),
+
+  deleteProject: (id: string) => instance.delete(`/projects/${id}`),
+
+  updateSection: (id: string, name: string) =>
+    instance.post<TodoistSection>(`/sections/${id}`, { name }).then((res) => res.data),
+
+  deleteSection: (id: string) => instance.delete(`/sections/${id}`),
 };

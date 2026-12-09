@@ -9,3 +9,7 @@
   justify-content: flex-end;
   gap: 8px;
 }
+
+.name-modal-delete-btn {
+  margin-right: auto;
+}

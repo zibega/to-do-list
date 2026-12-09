@@ -21,6 +21,10 @@ export interface TasksContextValue {
   addTask: (task: NewTaskData) => Promise<void>;
   updateTask: (id: string, updatedData: UpdateTaskData) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
+  updateProject: (id: string, name: string) => Promise<void>;
+  deleteProject: (id: string) => Promise<void>;
+  updateColumn: (id: string, name: string) => Promise<void>;
+  deleteColumn: (id: string) => Promise<void>;
 }
 
 const TasksContext = createContext<TasksContextValue | null>(null);
@@ -235,6 +239,53 @@ export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
+  const updateProject = useCallback(async (id: string, name: string) => {
+    setError(null);
+
+    try {
+      const updated = await todoistApi.updateProject(id, name);
+      setProjects((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    } catch {
+      setError('Unable to update project');
+    }
+  }, []);
+
+  const deleteProject = useCallback(async (id: string) => {
+    setError(null);
+
+    try {
+      await todoistApi.deleteProject(id);
+      setProjects((prev) => prev.filter((item) => item.id !== id));
+    } catch {
+      setError('Unable to delete project');
+    }
+  }, []);
+
+  const updateColumn = useCallback(async (id: string, name: string) => {
+    setError(null);
+
+    try {
+      const updated = await todoistApi.updateSection(id, name);
+      setColumns((prev) =>
+        prev.map((col) => (col.id === id ? { ...col, title: updated.name } : col)),
+      );
+    } catch {
+      setError('Unable to update column');
+    }
+  }, []);
+
+  const deleteColumn = useCallback(async (id: string) => {
+    setError(null);
+
+    try {
+      await todoistApi.deleteSection(id);
+      setColumns((prev) => prev.filter((col) => col.id !== id));
+      setTasks((prev) => prev.filter((task) => task.column !== id));
+    } catch {
+      setError('Unable to delete column');
+    }
+  }, []);
+
   const isLoading = isProjectsLoading || isBoardLoading;
 
   const value = useMemo(
@@ -250,6 +301,10 @@ export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       addTask,
       updateTask,
       deleteTask,
+      updateProject,
+      deleteProject,
+      updateColumn,
+      deleteColumn,
     }),
     [
       projects,
@@ -263,6 +318,10 @@ export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       addTask,
       updateTask,
       deleteTask,
+      updateProject,
+      deleteProject,
+      updateColumn,
+      deleteColumn,
     ],
   );
 

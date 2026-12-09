@@ -1,18 +1,31 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { BoardTask, ColumnId } from '../components/TaskBoard';
+import { BoardColumn, BoardTask, ColumnId } from '../components/TaskBoard';
 import { StatusFilterValue } from '../components/TaskFilters';
 import { useTasks } from '../context';
 
 export const useBoard = () => {
-  const { columns, tasks, isLoading, error, addColumn, addTask, updateTask, deleteTask } =
-    useTasks();
+  const {
+    columns,
+    tasks,
+    isLoading,
+    error,
+    addColumn,
+    updateColumn,
+    deleteColumn,
+    addTask,
+    updateTask,
+    deleteTask,
+  } = useTasks();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [defaultColumn, setDefaultColumn] = useState<ColumnId>('');
   const [taskToDelete, setTaskToDelete] = useState<BoardTask | null>(null);
+
   const [isColumnModalOpen, setIsColumnModalOpen] = useState(false);
+  const [editingColumn, setEditingColumn] = useState<BoardColumn | null>(null);
+  const [columnToDelete, setColumnToDelete] = useState<BoardColumn | null>(null);
 
   const search = searchParams.get('search') ?? '';
   const rawStatus = searchParams.get('status');
@@ -101,15 +114,47 @@ export const useBoard = () => {
   };
 
   const openColumnModal = () => {
+    setEditingColumn(null);
+    setIsColumnModalOpen(true);
+  };
+
+  const openEditColumnModal = (column: BoardColumn) => {
+    setEditingColumn(column);
     setIsColumnModalOpen(true);
   };
 
   const closeColumnModal = () => {
     setIsColumnModalOpen(false);
+    setEditingColumn(null);
   };
 
-  const handleCreateColumn = async (name: string) => {
-    await addColumn(name);
+  const handleSubmitColumn = async (name: string) => {
+    if (editingColumn) {
+      await updateColumn(editingColumn.id, name);
+    } else {
+      await addColumn(name);
+    }
+    closeColumnModal();
+  };
+
+  const requestDeleteEditingColumn = () => {
+    if (editingColumn) {
+      setColumnToDelete(editingColumn);
+    }
+  };
+
+  const requestDeleteColumn = (column: BoardColumn) => {
+    setColumnToDelete(column);
+  };
+
+  const cancelDeleteColumn = () => {
+    setColumnToDelete(null);
+  };
+
+  const confirmDeleteColumn = async () => {
+    if (!columnToDelete) return;
+    await deleteColumn(columnToDelete.id);
+    setColumnToDelete(null);
     closeColumnModal();
   };
 
@@ -144,6 +189,8 @@ export const useBoard = () => {
     editingTask,
     taskToDelete,
     isColumnModalOpen,
+    editingColumn,
+    columnToDelete,
     openCreateModal,
     openEditModal,
     closeModal,
@@ -152,7 +199,12 @@ export const useBoard = () => {
     cancelDelete,
     confirmDelete,
     openColumnModal,
+    openEditColumnModal,
     closeColumnModal,
-    handleCreateColumn,
+    handleSubmitColumn,
+    requestDeleteEditingColumn,
+    requestDeleteColumn,
+    cancelDeleteColumn,
+    confirmDeleteColumn,
   };
 };

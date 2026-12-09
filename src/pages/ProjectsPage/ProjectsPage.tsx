@@ -1,5 +1,5 @@
 import './ProjectsPage.css';
-import { Button, NameModal } from '../../components';
+import { Button, ConfirmModal, NameModal } from '../../components';
 import { useProjects } from '../../hooks';
 
 export const ProjectsPage = () => {
@@ -9,9 +9,15 @@ export const ProjectsPage = () => {
     isLoading,
     error,
     isModalOpen,
+    editingProject,
+    projectToDelete,
     openModal,
+    openEditModal,
     closeModal,
-    handleCreateProject,
+    handleSubmitProject,
+    requestDeleteEditingProject,
+    cancelDelete,
+    confirmDelete,
     handleSelectProject,
   } = useProjects();
 
@@ -20,7 +26,7 @@ export const ProjectsPage = () => {
       <div className="projects-header">
         <h2 className="projects-title">Projects</h2>
         <Button variant="primary" onClick={openModal}>
-          + New project
+          + Новый проект
         </Button>
       </div>
 
@@ -39,13 +45,18 @@ export const ProjectsPage = () => {
                 className={`project-card ${isActive ? 'project-card--active' : ''}`}
               >
                 <span className="project-card-name">{item.name}</span>
-                <Button
-                  variant={isActive ? 'primary' : 'secondary'}
-                  size="sm"
-                  onClick={() => handleSelectProject(item.id)}
-                >
-                  Open board
-                </Button>
+                <div className="project-card-actions">
+                  <Button variant="secondary" size="sm" onClick={() => openEditModal(item)}>
+                    Edit
+                  </Button>
+                  <Button
+                    variant={isActive ? 'primary' : 'secondary'}
+                    size="sm"
+                    onClick={() => handleSelectProject(item.id)}
+                  >
+                    Open board
+                  </Button>
+                </div>
               </div>
             );
           })}
@@ -55,12 +66,24 @@ export const ProjectsPage = () => {
       {isModalOpen && (
         <NameModal
           isOpen
-          title="New project"
+          title={editingProject ? 'Edit project' : 'New project'}
           label="Project name"
           placeholder="Example: Marketing"
-          errorText="Input project"
+          errorText="Input project name"
+          initialValue={editingProject?.name}
           onClose={closeModal}
-          onSubmit={handleCreateProject}
+          onSubmit={handleSubmitProject}
+          onDelete={editingProject ? requestDeleteEditingProject : undefined}
+        />
+      )}
+
+      {projectToDelete && (
+        <ConfirmModal
+          isOpen
+          title="Delete project?"
+          message={`Are you sure you want to delete project"${projectToDelete.name}"?`}
+          onCancel={cancelDelete}
+          onConfirm={confirmDelete}
         />
       )}
     </div>

@@ -12,9 +12,11 @@ export interface NameModalProps {
   label: string;
   placeholder: string;
   errorText: string;
+  initialValue?: string;
   submitLabel?: string;
   onClose: () => void;
   onSubmit: (name: string) => void;
+  onDelete?: () => void;
 }
 
 export const NameModal = ({
@@ -23,12 +25,16 @@ export const NameModal = ({
   label,
   placeholder,
   errorText,
-  submitLabel = 'Create',
+  initialValue,
+  submitLabel,
   onClose,
   onSubmit,
+  onDelete,
 }: NameModalProps) => {
+  const isEditMode = initialValue !== undefined;
+
   const { control, handleSubmit } = useForm<NameFormValues>({
-    defaultValues: { name: '' },
+    defaultValues: { name: initialValue ?? '' },
   });
 
   const handleFormSubmit = (data: NameFormValues) => {
@@ -62,11 +68,16 @@ export const NameModal = ({
         />
 
         <div className="name-modal-actions">
+          {isEditMode && onDelete && (
+            <Button variant="danger" className="name-modal-delete-btn" onClick={onDelete}>
+              Delete
+            </Button>
+          )}
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" variant="primary">
-            {submitLabel}
+            {submitLabel ?? (isEditMode ? 'Save' : 'Create')}
           </Button>
         </div>
       </form>

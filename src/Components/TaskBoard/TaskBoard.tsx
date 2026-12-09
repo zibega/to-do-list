@@ -21,9 +21,11 @@ export interface TaskBoardProps {
   tasks: BoardTask[];
   emptyText?: string;
   onAddColumnTask: (column: ColumnId) => void;
+  onAddColumn?: () => void;
+  onEditColumn?: (column: BoardColumn) => void;
+  onDeleteColumn?: (column: BoardColumn) => void;
   onTaskClick?: (task: BoardTask) => void;
   resetScrollKey?: string;
-  onAddColumn?: () => void;
 }
 
 export const TaskBoard = ({
@@ -31,12 +33,16 @@ export const TaskBoard = ({
   tasks,
   emptyText = 'No tasks yet',
   onAddColumnTask,
+  onAddColumn,
+  onEditColumn,
+  onDeleteColumn,
   onTaskClick,
   resetScrollKey,
-  onAddColumn,
 }: TaskBoardProps) => {
   const [selectedColumn, setSelectedColumn] = useState<ColumnId>('');
+  const [openMenuColumnId, setOpenMenuColumnId] = useState<ColumnId | null>(null);
   const columnListRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const activeColumn = columns.some((col) => col.id === selectedColumn)
     ? selectedColumn
@@ -50,6 +56,19 @@ export const TaskBoard = ({
     });
   }, [resetScrollKey]);
 
+  useEffect(() => {
+    if (!openMenuColumnId) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setOpenMenuColumnId(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [openMenuColumnId]);
+
   const columnsWithTasks = columns.map((col) => ({
     ...col,
     items: tasks.filter((t) => t.column === col.id),
@@ -61,6 +80,8 @@ export const TaskBoard = ({
     count: col.items.length,
   }));
 
+  const hasColumnActions = Boolean(onEditColumn || onDeleteColumn);
+
   return (
     <div className="task-board-wrapper">
       <TaskBoardTabs tabs={tabs} activeColumn={activeColumn} onSelectColumn={setSelectedColumn} />
@@ -68,6 +89,7 @@ export const TaskBoard = ({
       <div className="task-board">
         {columnsWithTasks.map((col) => {
           const isHiddenOnMobile = col.id !== activeColumn;
+          const isMenuOpen = openMenuColumnId === col.id;
 
           return (
             <section
@@ -90,15 +112,52 @@ export const TaskBoard = ({
                   >
                     +
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled
-                    className="board-column-circle-btn"
-                    title="Column options"
-                  >
-                    &middot;&middot;&middot;
-                  </Button>
+
+                  <div className="board-column-menu-wrap" ref={isMenuOpen ? menuRef : undefined}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={!hasColumnActions}
+                      className="board-column-circle-btn"
+                      title="Column options"
+                      onClick={() =>
+                        setOpenMenuColumnId((prev) => (prev === col.id ? null : col.id))
+                      }
+                    >
+                      &middot;&middot;&middot;
+                    </Button>
+
+                    {isMenuOpen && hasColumnActions && (
+                      <div className="board-column-dropdown">
+                        {onEditColumn && (
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            fullWidth
+                            onClick={() => {
+                              setOpenMenuColumnId(null);
+                              onEditColumn(col);
+                            }}
+                          >
+                            Edit
+                          </Button>
+                        )}
+                        {onDeleteColumn && (
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            fullWidth
+                            onClick={() => {
+                              setOpenMenuColumnId(null);
+                              onDeleteColumn(col);
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
@@ -128,13 +187,12 @@ export const TaskBoard = ({
             </section>
           );
         })}
-        {
-            onAddColumn && (
-              <Button variant="secondary" className="board-add-column-btn" onClick={onAddColumn}>
-                + Add column
-              </Button>
-            )
-          }
+
+        {onAddColumn && (
+          <Button variant="secondary" className="board-add-column-btn" onClick={onAddColumn}>
+            + Add column
+          </Button>
+        )}
       </div>
     </div>
   );
