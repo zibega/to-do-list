@@ -115,3 +115,9 @@
   font-size: 13px;
   color: #6b7280;
 }
+
+.board-add-column-btn {
+  width: 100%;
+  flex-shrink: 0;
+  align-self: flex-start;
+}

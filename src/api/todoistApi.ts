@@ -36,10 +36,18 @@ export const todoistApi = {
   getProjects: () =>
     instance.get<{ results: TodoistProject[] }>('/projects').then((res) => res.data.results),
 
+  createProject: (name: string) =>
+    instance.post<TodoistProject>('/projects', { name }).then((res) => res.data),
+
   getSections: (projectId: string) =>
     instance
       .get<{ results: TodoistSection[] }>('/sections', { params: { project_id: projectId } })
       .then((res) => res.data.results),
+
+  createSection: (projectId: string, name: string) =>
+    instance
+      .post<TodoistSection>('/sections', { project_id: projectId, name })
+      .then((res) => res.data),
 
   getTasks: (projectId: string) =>
     instance
@@ -56,4 +64,14 @@ export const todoistApi = {
     instance.post(`/tasks/${id}/move`, { section_id: sectionId }),
 
   deleteTask: (id: string) => instance.delete(`/tasks/${id}`),
+
+  updateProject: (id: string, name: string) =>
+    instance.post<TodoistProject>(`/projects/${id}`, { name }).then((res) => res.data),
+
+  deleteProject: (id: string) => instance.delete(`/projects/${id}`),
+
+  updateSection: (id: string, name: string) =>
+    instance.post<TodoistSection>(`/sections/${id}`, { name }).then((res) => res.data),
+
+  deleteSection: (id: string) => instance.delete(`/sections/${id}`),
 };

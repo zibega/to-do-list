@@ -1,7 +1,7 @@
 import './TaskBoard.css';
 import './TaskBoard.media.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, TaskCard, TaskCardProps } from '..';
+import { Button, Dropdown, DropdownItem, TaskCard, TaskCardProps } from '..';
 import { TaskBoardTabs } from './TaskBoardTabs';
 
 export type ColumnId = string;
@@ -21,6 +21,9 @@ export interface TaskBoardProps {
   tasks: BoardTask[];
   emptyText?: string;
   onAddColumnTask: (column: ColumnId) => void;
+  onAddColumn?: () => void;
+  onEditColumn?: (column: BoardColumn) => void;
+  onDeleteColumn?: (column: BoardColumn) => void;
   onTaskClick?: (task: BoardTask) => void;
   resetScrollKey?: string;
 }
@@ -30,6 +33,9 @@ export const TaskBoard = ({
   tasks,
   emptyText = 'No tasks yet',
   onAddColumnTask,
+  onAddColumn,
+  onEditColumn,
+  onDeleteColumn,
   onTaskClick,
   resetScrollKey,
 }: TaskBoardProps) => {
@@ -67,6 +73,19 @@ export const TaskBoard = ({
         {columnsWithTasks.map((col) => {
           const isHiddenOnMobile = col.id !== activeColumn;
 
+          const columnMenuItems: DropdownItem[] = [
+            ...(onEditColumn ? [{ label: 'Edit', onClick: () => onEditColumn(col) }] : []),
+            ...(onDeleteColumn
+              ? [
+                  {
+                    label: 'Delete',
+                    variant: 'danger' as const,
+                    onClick: () => onDeleteColumn(col),
+                  },
+                ]
+              : []),
+          ];
+
           return (
             <section
               key={col.id}
@@ -88,15 +107,16 @@ export const TaskBoard = ({
                   >
                     +
                   </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled
-                    className="board-column-circle-btn"
-                    title="Column options"
-                  >
-                    &middot;&middot;&middot;
-                  </Button>
+
+                  <Dropdown
+                    trigger={<>&middot;&middot;&middot;</>}
+                    items={columnMenuItems}
+                    triggerTitle="Column options"
+                    triggerClassName="board-column-circle-btn"
+                    triggerVariant="secondary"
+                    triggerSize="sm"
+                    disabled={columnMenuItems.length === 0}
+                  />
                 </div>
               </div>
 
@@ -126,6 +146,12 @@ export const TaskBoard = ({
             </section>
           );
         })}
+
+        {onAddColumn && (
+          <Button variant="secondary" className="board-add-column-btn" onClick={onAddColumn}>
+            + Add column
+          </Button>
+        )}
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 import './HomePage.css';
-import { ConfirmModal, TaskModal } from '../../components';
+import { ConfirmModal, NameModal, TaskModal } from '../../components';
 import { TaskBoard } from '../../components/TaskBoard';
 import { TaskFilters } from '../../components/TaskFilters';
 import { DEFAULT_TASK_AVATARS, STATUS_FILTER_OPTIONS } from '../../data/board';
@@ -21,6 +21,9 @@ export const HomePage = () => {
     defaultColumn,
     editingTask,
     taskToDelete,
+    isColumnModalOpen,
+    editingColumn,
+    columnToDelete,
     openCreateModal,
     openEditModal,
     closeModal,
@@ -28,6 +31,14 @@ export const HomePage = () => {
     requestDeleteEditingTask,
     cancelDelete,
     confirmDelete,
+    openColumnModal,
+    openEditColumnModal,
+    closeColumnModal,
+    handleSubmitColumn,
+    requestDeleteEditingColumn,
+    requestDeleteColumn,
+    cancelDeleteColumn,
+    confirmDeleteColumn,
   } = useBoard();
 
   return (
@@ -45,13 +56,16 @@ export const HomePage = () => {
       {error && <p className="home-status home-status--error">{error}</p>}
 
       {isLoading ? (
-        <p className="home-status">Loading board</p>
+        <p className="home-status">Loading board...</p>
       ) : (
         <TaskBoard
           columns={columns}
           tasks={filteredTasks}
           emptyText={hasActiveFilters ? 'Nothing found' : 'No tasks yet'}
           onAddColumnTask={openCreateModal}
+          onAddColumn={openColumnModal}
+          onEditColumn={openEditColumnModal}
+          onDeleteColumn={requestDeleteColumn}
           onTaskClick={openEditModal}
           resetScrollKey={`${search}|${statusFilter}`}
         />
@@ -77,6 +91,30 @@ export const HomePage = () => {
           message={`Are you sure you want to delete"${taskToDelete.title}"?`}
           onCancel={cancelDelete}
           onConfirm={confirmDelete}
+        />
+      )}
+
+      {isColumnModalOpen && (
+        <NameModal
+          isOpen
+          title={editingColumn ? 'Edit column' : 'New column'}
+          label="Column name"
+          placeholder="Example: Blocked"
+          errorText="Input column name"
+          initialValue={editingColumn?.title}
+          onClose={closeColumnModal}
+          onSubmit={handleSubmitColumn}
+          onDelete={editingColumn ? requestDeleteEditingColumn : undefined}
+        />
+      )}
+
+      {columnToDelete && (
+        <ConfirmModal
+          isOpen
+          title="Delete column?"
+          message={`Are you sure you want to delete "${columnToDelete.title}" and all it's contents?`}
+          onCancel={cancelDeleteColumn}
+          onConfirm={confirmDeleteColumn}
         />
       )}
     </div>

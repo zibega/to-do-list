@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import moment from 'moment';
-import { TaskPayload, todoistApi, TodoistProject, TodoistTask } from '../api/todolistApi';
+import { useMatch } from 'react-router';
+import { TaskPayload, todoistApi, TodoistProject, TodoistTask } from '../api/todoistApi';
 import { BoardColumn, BoardTask } from '../components/TaskBoard';
 import { DEFAULT_TASK_AVATARS } from '../data/board';
 import { FlagStatus } from '../types/IconTypes';
@@ -9,14 +10,21 @@ export type NewTaskData = Omit<BoardTask, 'id'>;
 export type UpdateTaskData = Partial<NewTaskData>;
 
 export interface TasksContextValue {
+  projects: TodoistProject[];
   project: TodoistProject | null;
   columns: BoardColumn[];
   tasks: BoardTask[];
   isLoading: boolean;
   error: string | null;
+  addProject: (name: string) => Promise<void>;
+  addColumn: (name: string) => Promise<void>;
   addTask: (task: NewTaskData) => Promise<void>;
   updateTask: (id: string, updatedData: UpdateTaskData) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
+  updateProject: (id: string, name: string) => Promise<void>;
+  deleteProject: (id: string) => Promise<void>;
+  updateColumn: (id: string, name: string) => Promise<void>;
+  deleteColumn: (id: string) => Promise<void>;
 }
 
 const TasksContext = createContext<TasksContextValue | null>(null);
@@ -63,32 +71,65 @@ const mapTask = (task: TodoistTask, fallbackColumnId: string): BoardTask => {
 };
 
 export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
-  const [project, setProject] = useState<TodoistProject | null>(null);
+  const projectMatch = useMatch('/projects/:projectId');
+  const projectIdFromUrl = projectMatch?.params.projectId;
+
+  const [projects, setProjects] = useState<TodoistProject[]>([]);
   const [columns, setColumns] = useState<BoardColumn[]>([]);
   const [tasks, setTasks] = useState<BoardTask[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isProjectsLoading, setIsProjectsLoading] = useState(true);
+  const [isBoardLoading, setIsBoardLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadBoard = async () => {
-      setIsLoading(true);
+    const loadProjects = async () => {
+      setIsProjectsLoading(true);
       setError(null);
 
       try {
-        const projects = await todoistApi.getProjects();
-        const activeProject = projects.find((item) => item.name !== 'Inbox') ?? projects[0] ?? null;
+        const data = await todoistApi.getProjects();
+        setProjects(data);
+      } catch {
+        setError('Unable to load projects');
+      } finally {
+        setIsProjectsLoading(false);
+      }
+    };
 
-        if (!activeProject) {
-          setProject(null);
-          setColumns([]);
-          setTasks([]);
-          return;
-        }
+    loadProjects();
+  }, []);
 
+  const project = useMemo(
+    () =>
+      projects.find((item) => item.id === projectIdFromUrl) ??
+      projects.find((item) => item.name !== 'Inbox') ??
+      projects[0] ??
+      null,
+    [projects, projectIdFromUrl],
+  );
+
+  const activeProjectId = project?.id;
+
+  useEffect(() => {
+    if (!activeProjectId) {
+      setColumns([]);
+      setTasks([]);
+      return;
+    }
+
+    let isCancelled = false;
+
+    const loadBoard = async () => {
+      setIsBoardLoading(true);
+      setError(null);
+
+      try {
         const [sectionsData, tasksData] = await Promise.all([
-          todoistApi.getSections(activeProject.id),
-          todoistApi.getTasks(activeProject.id),
+          todoistApi.getSections(activeProjectId),
+          todoistApi.getTasks(activeProjectId),
         ]);
+
+        if (isCancelled) return;
 
         const boardColumns = [...sectionsData]
           .sort((a, b) => a.section_order - b.section_order)
@@ -96,29 +137,62 @@ export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
 
         const fallbackColumnId = boardColumns[0]?.id ?? '';
 
-        setProject(activeProject);
         setColumns(boardColumns);
         setTasks(tasksData.map((task) => mapTask(task, fallbackColumnId)));
       } catch {
-        setError('Unable to load board');
+        if (!isCancelled) {
+          setError('Unable to load board');
+        }
       } finally {
-        setIsLoading(false);
+        if (!isCancelled) {
+          setIsBoardLoading(false);
+        }
       }
     };
 
     loadBoard();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [activeProjectId]);
+
+  const addProject = useCallback(async (name: string) => {
+    setError(null);
+
+    try {
+      const created = await todoistApi.createProject(name);
+      setProjects((prev) => [...prev, created]);
+    } catch {
+      setError('Unable to load project');
+    }
   }, []);
+
+  const addColumn = useCallback(
+    async (name: string) => {
+      if (!activeProjectId) return;
+      setError(null);
+
+      try {
+        const created = await todoistApi.createSection(activeProjectId, name);
+        setColumns((prev) => [...prev, { id: created.id, title: created.name }]);
+      } catch {
+        setError('Unable to load column');
+      }
+    },
+    [activeProjectId],
+  );
 
   const addTask = useCallback(
     async (taskData: NewTaskData) => {
-      if (!project) return;
+      if (!activeProjectId) return;
       setError(null);
 
       try {
         const created = await todoistApi.createTask({
           ...toApiPayload(taskData),
           content: taskData.title,
-          project_id: project.id,
+          project_id: activeProjectId,
           section_id: taskData.column || undefined,
         });
         setTasks((prev) => [...prev, mapTask(created, columns[0]?.id ?? '')]);
@@ -126,7 +200,7 @@ export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         setError('Unable to create task');
       }
     },
-    [project, columns],
+    [activeProjectId, columns],
   );
 
   const updateTask = useCallback(
@@ -165,9 +239,90 @@ export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, []);
 
+  const updateProject = useCallback(async (id: string, name: string) => {
+    setError(null);
+
+    try {
+      const updated = await todoistApi.updateProject(id, name);
+      setProjects((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    } catch {
+      setError('Unable to update project');
+    }
+  }, []);
+
+  const deleteProject = useCallback(async (id: string) => {
+    setError(null);
+
+    try {
+      await todoistApi.deleteProject(id);
+      setProjects((prev) => prev.filter((item) => item.id !== id));
+    } catch {
+      setError('Unable to delete project');
+    }
+  }, []);
+
+  const updateColumn = useCallback(async (id: string, name: string) => {
+    setError(null);
+
+    try {
+      const updated = await todoistApi.updateSection(id, name);
+      setColumns((prev) =>
+        prev.map((col) => (col.id === id ? { ...col, title: updated.name } : col)),
+      );
+    } catch {
+      setError('Unable to update column');
+    }
+  }, []);
+
+  const deleteColumn = useCallback(async (id: string) => {
+    setError(null);
+
+    try {
+      await todoistApi.deleteSection(id);
+      setColumns((prev) => prev.filter((col) => col.id !== id));
+      setTasks((prev) => prev.filter((task) => task.column !== id));
+    } catch {
+      setError('Unable to delete column');
+    }
+  }, []);
+
+  const isLoading = isProjectsLoading || isBoardLoading;
+
   const value = useMemo(
-    () => ({ project, columns, tasks, isLoading, error, addTask, updateTask, deleteTask }),
-    [project, columns, tasks, isLoading, error, addTask, updateTask, deleteTask],
+    () => ({
+      projects,
+      project,
+      columns,
+      tasks,
+      isLoading,
+      error,
+      addProject,
+      addColumn,
+      addTask,
+      updateTask,
+      deleteTask,
+      updateProject,
+      deleteProject,
+      updateColumn,
+      deleteColumn,
+    }),
+    [
+      projects,
+      project,
+      columns,
+      tasks,
+      isLoading,
+      error,
+      addProject,
+      addColumn,
+      addTask,
+      updateTask,
+      deleteTask,
+      updateProject,
+      deleteProject,
+      updateColumn,
+      deleteColumn,
+    ],
   );
 
   return <TasksContext.Provider value={value}>{children}</TasksContext.Provider>;
