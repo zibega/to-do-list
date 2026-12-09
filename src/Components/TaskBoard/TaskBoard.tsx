@@ -1,7 +1,7 @@
 import './TaskBoard.css';
 import './TaskBoard.media.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, TaskCard, TaskCardProps } from '..';
+import { Button, Dropdown, DropdownItem, TaskCard, TaskCardProps } from '..';
 import { TaskBoardTabs } from './TaskBoardTabs';
 
 export type ColumnId = string;
@@ -40,9 +40,7 @@ export const TaskBoard = ({
   resetScrollKey,
 }: TaskBoardProps) => {
   const [selectedColumn, setSelectedColumn] = useState<ColumnId>('');
-  const [openMenuColumnId, setOpenMenuColumnId] = useState<ColumnId | null>(null);
   const columnListRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const menuRef = useRef<HTMLDivElement | null>(null);
 
   const activeColumn = columns.some((col) => col.id === selectedColumn)
     ? selectedColumn
@@ -56,19 +54,6 @@ export const TaskBoard = ({
     });
   }, [resetScrollKey]);
 
-  useEffect(() => {
-    if (!openMenuColumnId) return;
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setOpenMenuColumnId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [openMenuColumnId]);
-
   const columnsWithTasks = columns.map((col) => ({
     ...col,
     items: tasks.filter((t) => t.column === col.id),
@@ -80,8 +65,6 @@ export const TaskBoard = ({
     count: col.items.length,
   }));
 
-  const hasColumnActions = Boolean(onEditColumn || onDeleteColumn);
-
   return (
     <div className="task-board-wrapper">
       <TaskBoardTabs tabs={tabs} activeColumn={activeColumn} onSelectColumn={setSelectedColumn} />
@@ -89,7 +72,19 @@ export const TaskBoard = ({
       <div className="task-board">
         {columnsWithTasks.map((col) => {
           const isHiddenOnMobile = col.id !== activeColumn;
-          const isMenuOpen = openMenuColumnId === col.id;
+
+          const columnMenuItems: DropdownItem[] = [
+            ...(onEditColumn ? [{ label: 'Edit', onClick: () => onEditColumn(col) }] : []),
+            ...(onDeleteColumn
+              ? [
+                  {
+                    label: 'Delete',
+                    variant: 'danger' as const,
+                    onClick: () => onDeleteColumn(col),
+                  },
+                ]
+              : []),
+          ];
 
           return (
             <section
@@ -113,51 +108,15 @@ export const TaskBoard = ({
                     +
                   </Button>
 
-                  <div className="board-column-menu-wrap" ref={isMenuOpen ? menuRef : undefined}>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={!hasColumnActions}
-                      className="board-column-circle-btn"
-                      title="Column options"
-                      onClick={() =>
-                        setOpenMenuColumnId((prev) => (prev === col.id ? null : col.id))
-                      }
-                    >
-                      &middot;&middot;&middot;
-                    </Button>
-
-                    {isMenuOpen && hasColumnActions && (
-                      <div className="board-column-dropdown">
-                        {onEditColumn && (
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            fullWidth
-                            onClick={() => {
-                              setOpenMenuColumnId(null);
-                              onEditColumn(col);
-                            }}
-                          >
-                            Edit
-                          </Button>
-                        )}
-                        {onDeleteColumn && (
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            fullWidth
-                            onClick={() => {
-                              setOpenMenuColumnId(null);
-                              onDeleteColumn(col);
-                            }}
-                          >
-                            Delete
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </div>
+                  <Dropdown
+                    trigger={<>&middot;&middot;&middot;</>}
+                    items={columnMenuItems}
+                    triggerTitle="Column options"
+                    triggerClassName="board-column-circle-btn"
+                    triggerVariant="secondary"
+                    triggerSize="sm"
+                    disabled={columnMenuItems.length === 0}
+                  />
                 </div>
               </div>
 
