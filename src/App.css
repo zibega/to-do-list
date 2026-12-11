@@ -28,3 +28,11 @@
   font-weight: 500;
   color: #1d2d35;
 }
+
+.app-status {
+  margin: 0;
+  padding: 24px;
+  font-size: 16px;
+  color: #1d2d35;
+  text-align: center;
+}

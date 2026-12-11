@@ -14,6 +14,8 @@ export interface SignInPayload {
 }
 
 export const authApi = {
+  getMe: () => instance.get<AuthUser>('/auth/me').then((res) => res.data),
+
   signIn: (payload: SignInPayload) =>
     instance.post<AuthUser>('/auth/sign-in', payload).then((res) => res.data),
 
