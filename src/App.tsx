@@ -9,17 +9,21 @@ import { TasksProvider } from './context';
 function App() {
   return (
     <BrowserRouter>
-      <TasksProvider>
-        <Routes>
-          <Route element={<MainLayout navItems={HEADER_NAV_ITEMS} subbar={SUBBAR_DATA} />}>
-            <Route path="/" element={<Navigate to="/projects" replace />} />
-            <Route path="/projects" element={<ProjectsPage />} />
-            <Route path="/projects/:projectId" element={<HomePage />} />
-          </Route>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </TasksProvider>
+      <Routes>
+        <Route
+          element={
+            <TasksProvider>
+              <MainLayout navItems={HEADER_NAV_ITEMS} subbar={SUBBAR_DATA} />
+            </TasksProvider>
+          }
+        >
+          <Route path="/" element={<Navigate to="/projects" replace />} />
+          <Route path="/projects" element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<HomePage />} />
+        </Route>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
     </BrowserRouter>
   );
 }
