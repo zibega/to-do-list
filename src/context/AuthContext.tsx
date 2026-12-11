@@ -4,7 +4,6 @@ import { authApi, AuthUser, SignInPayload } from '../api/authApi';
 export interface AuthContextValue {
   user: AuthUser | null;
   isAuth: boolean;
-  isAuthLoading: boolean;
   login: (payload: SignInPayload) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -13,7 +12,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -22,8 +20,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setUser(currentUser);
       } catch {
         setUser(null);
-      } finally {
-        setIsAuthLoading(false);
       }
     };
 
@@ -47,11 +43,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     () => ({
       user,
       isAuth: Boolean(user),
-      isAuthLoading,
       login,
       logout,
     }),
-    [user, isAuthLoading, login, logout],
+    [user, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
