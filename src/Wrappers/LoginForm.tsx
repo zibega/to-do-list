@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { useForm } from 'react-hook-form';
-import { authApi } from '../api/authApi';
+import { useAuth } from '../context';
 import { Button, Input } from '../components';
 import './LoginForm.css';
 
@@ -34,6 +34,7 @@ const getErrorMessage = (error: unknown): string => {
 
 export function LoginForm({ onSuccess }: LoginFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
+  const { login } = useAuth();
 
   const {
     register,
@@ -45,10 +46,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     setServerError(null);
 
     try {
-      await authApi.signIn({
-        username: data.username.trim(),
-        password: data.password,
-      });
+      await login({ username: data.username.trim(), password: data.password });
       onSuccess?.();
     } catch (error) {
       setServerError(getErrorMessage(error));

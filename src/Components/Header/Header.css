@@ -4,14 +4,15 @@
   background-color: #0013fe;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 16px;
   padding: 0 20px;
 }
 
 .header-nav {
-  width: 502px;
-  max-width: 100%;
+  flex: 1;
+  min-width: 0;
+  max-width: 502px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -45,5 +46,24 @@
 }
 
 .header-logout-btn {
+  margin-left: auto;
   flex-shrink: 0;
+}
+
+@media (min-width: 992px) {
+  .header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .header-nav {
+    grid-column: 2;
+    width: 502px;
+  }
+
+  .header-logout-btn {
+    grid-column: 3;
+    justify-self: end;
+    margin-left: 0;
+  }
 }
