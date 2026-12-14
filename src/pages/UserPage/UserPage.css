@@ -86,11 +86,6 @@
   color: #1d2d35;
 }
 
-.user-info-value--id {
-  font-size: 13px;
-  word-break: break-all;
-}
-
 .user-card-actions {
   display: flex;
   justify-content: flex-end;

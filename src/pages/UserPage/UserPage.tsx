@@ -47,19 +47,14 @@ export const UserPage = () => {
             <span className="user-info-value">{formattedDate}</span>
           </div>
 
-          <div className="user-info-row">
-            <span className="user-info-label">ID</span>
-            <span className="user-info-value user-info-value--id">{user.id}</span>
+          <div className="user-card-actions">
+            <Button variant="secondary" onClick={() => navigate('/projects')}>
+              To Projects
+            </Button>
+            <Button variant="danger" onClick={logout}>
+              Logout
+            </Button>
           </div>
-        </div>
-
-        <div className="user-card-actions">
-          <Button variant="secondary" onClick={() => navigate('/projects')}>
-            To Projects
-          </Button>
-          <Button variant="danger" onClick={logout}>
-            Logout
-          </Button>
         </div>
       </div>
     </div>
