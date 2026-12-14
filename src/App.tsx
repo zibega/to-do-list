@@ -3,7 +3,7 @@ import './App.css';
 import { HEADER_NAV_ITEMS } from './data/navigation';
 import { SUBBAR_DATA } from './data/subbar';
 import { AuthLayout, MainLayout } from './layouts';
-import { HomePage, LoginPage, NotFoundPage, ProjectsPage } from './pages';
+import { HomePage, LoginPage, NotFoundPage, ProjectsPage, UserPage } from './pages';
 import { AuthProvider, TasksProvider } from './context';
 import { ProtectedRoute, PublicRoute } from './routes/AuthRoutes';
 
@@ -29,6 +29,7 @@ function App() {
               <Route path="/" element={<Navigate to="/projects" replace />} />
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/projects/:projectId" element={<HomePage />} />
+              <Route path="/user" element={<UserPage />} />
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>
