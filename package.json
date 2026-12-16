@@ -32,6 +32,16 @@
       "react-app",
       "react-app/jest",
       "prettier"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "tests/**/*.ts"
+        ],
+        "rules": {
+          "testing-library/prefer-screen-queries": "off"
+        }
+      }
     ]
   },
   "browserslist": {
@@ -47,7 +57,17 @@
     ]
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "eslint-config-prettier": "10.1.8",
     "prettier": "3.10.1"
+  },
+  "jest": {
+    "transformIgnorePatterns": [
+      "[/\\\\]node_modules[/\\\\](?!(react-router|@remix-run|axios|cookie-es)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$"
+    ],
+    "moduleNameMapper": {
+      "^@remix-run/route-pattern$": "<rootDir>/node_modules/@remix-run/route-pattern/dist/route-pattern.js",
+      "^@remix-run/route-pattern/(.*)$": "<rootDir>/node_modules/@remix-run/route-pattern/dist/$1.js"
+    }
   }
 }

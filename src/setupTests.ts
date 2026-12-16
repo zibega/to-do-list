@@ -3,3 +3,9 @@
 // expect(element).toHaveTextContent(/react/i)
 // learn more: https://github.com/testing-library/jest-dom
 import '@testing-library/jest-dom';
+import { TextDecoder, TextEncoder } from 'util';
+
+Object.assign(global, { TextEncoder, TextDecoder });
+
+jest.mock('../node_modules/react-router/dist/production/lib/dom/ssr/routeModules.js', () => ({}));
+jest.mock('../node_modules/react-router/dist/development/lib/dom/ssr/routeModules.js', () => ({}));
