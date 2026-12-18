@@ -22,7 +22,7 @@ const getErrorMessage = (error: unknown): string => {
 
   const status = error.response?.status;
   if (status === 401) {
-    return 'Inavalid login or password';
+    return 'Invalid login or password';
   }
   if (status === 429) {
     return 'Rate limit error. Try again later';

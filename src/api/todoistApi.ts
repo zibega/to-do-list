@@ -1,4 +1,5 @@
 import { instance } from './instance';
+import { extractList } from '../utils/taskHelpers';
 
 export interface TodoistProject {
   id: string;
@@ -32,22 +33,8 @@ export interface TaskPayload {
   due_date?: string;
 }
 
-const extractList = <T>(data: unknown): T[] => {
-  if (Array.isArray(data)) return data as T[];
-  if (
-    data &&
-    typeof data === 'object' &&
-    'results' in data &&
-    Array.isArray((data as { results: unknown }).results)
-  ) {
-    return (data as { results: T[] }).results;
-  }
-  return [];
-};
-
 export const todoistApi = {
-  getProjects: () =>
-    instance.get('/projects').then((res) => extractList<TodoistProject>(res.data)),
+  getProjects: () => instance.get('/projects').then((res) => extractList<TodoistProject>(res.data)),
 
   createProject: (name: string) =>
     instance.post<TodoistProject>('/projects', { name }).then((res) => res.data),
