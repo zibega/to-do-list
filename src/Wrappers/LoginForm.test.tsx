@@ -59,6 +59,6 @@ describe('LoginForm', () => {
     userEvent.type(screen.getByLabelText('Password'), 'wrongpass');
     userEvent.click(screen.getByRole('button', { name: 'Login' }));
 
-    expect(await screen.findByText('Inavalid login or password')).toBeInTheDocument();
+    expect(await screen.findByText('Invalid login or password')).toBeInTheDocument();
   });
 });
