@@ -1,10 +1,9 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import moment from 'moment';
 import { useMatch } from 'react-router';
-import { TaskPayload, todoistApi, TodoistProject, TodoistTask } from '../api/todoistApi';
+import { TaskPayload, todoistApi, TodoistProject } from '../api/todoistApi';
 import { BoardColumn, BoardTask } from '../components/TaskBoard';
-import { DEFAULT_TASK_AVATARS } from '../data/board';
 import { FlagStatus } from '../types/IconTypes';
+import { mapTask, toApiDate } from '../utils/taskHelpers';
 
 export type NewTaskData = Omit<BoardTask, 'id'>;
 export type UpdateTaskData = Partial<NewTaskData>;
@@ -29,23 +28,10 @@ export interface TasksContextValue {
 
 const TasksContext = createContext<TasksContextValue | null>(null);
 
-const STATUS_BY_PRIORITY: Record<number, FlagStatus> = {
-  4: 'reject',
-  3: 'in progress',
-};
-
 const PRIORITY_BY_STATUS: Record<FlagStatus, number> = {
   reject: 4,
   'in progress': 3,
   done: 2,
-};
-
-const DATE_FORMATS = ['YYYY-MM-DD', 'YYYY-MM-DD HH:mm:ss', 'MMM D', 'MMM D, YYYY', moment.ISO_8601];
-
-const toApiDate = (date?: string): string | undefined => {
-  if (!date) return undefined;
-  const parsed = moment(date, DATE_FORMATS, true);
-  return parsed.isValid() ? parsed.format('YYYY-MM-DD') : undefined;
 };
 
 const toApiPayload = (data: UpdateTaskData): Partial<TaskPayload> => ({
@@ -55,20 +41,6 @@ const toApiPayload = (data: UpdateTaskData): Partial<TaskPayload> => ({
   ...(data.status !== undefined ? { priority: PRIORITY_BY_STATUS[data.status] } : {}),
   ...(data.date !== undefined ? { due_date: toApiDate(data.date) } : {}),
 });
-
-const mapTask = (task: TodoistTask, fallbackColumnId: string): BoardTask => {
-  const rawDate = task.due?.date ?? task.added_at;
-  return {
-    id: task.id,
-    column: task.section_id ?? fallbackColumnId,
-    title: task.content,
-    description: task.description,
-    date: rawDate ? moment(rawDate).format('MMM D') : '',
-    tag: task.labels[0],
-    status: STATUS_BY_PRIORITY[task.priority] ?? 'done',
-    avatars: DEFAULT_TASK_AVATARS,
-  };
-};
 
 export const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const projectMatch = useMatch('/projects/:projectId');

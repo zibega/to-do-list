@@ -1,7 +1,9 @@
 import './TaskBoard.css';
 import './TaskBoard.media.css';
 import { useEffect, useRef, useState } from 'react';
-import { Button, Dropdown, DropdownItem, TaskCard, TaskCardProps } from '..';
+import { TaskCard, TaskCardProps } from '../TaskCard';
+import { Button } from '../Button';
+import { Dropdown, DropdownItem} from '../Dropdown';
 import { TaskBoardTabs } from './TaskBoardTabs';
 
 export type ColumnId = string;
@@ -89,6 +91,7 @@ export const TaskBoard = ({
           return (
             <section
               key={col.id}
+              aria-label={col.title}
               className={`board-column ${isHiddenOnMobile ? 'board-column--mobile-hidden' : ''}`}
             >
               <div className="board-column-header">

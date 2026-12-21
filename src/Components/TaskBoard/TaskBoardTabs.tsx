@@ -1,4 +1,4 @@
-import { Button } from '..';
+import { Button } from '../Button';
 import type { ColumnId } from './TaskBoard';
 
 export interface TaskBoardTab {
